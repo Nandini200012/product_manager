@@ -49,12 +49,3 @@ final class ProductListSortChanged extends ProductListEvent {
   @override
   List<Object?> get props => [option];
 }
-
-final class _ProductListCategoriesLoaded extends ProductListEvent {
-  const _ProductListCategoriesLoaded(this.categories);
-
-  final List<ProductCategory> categories;
-
-  @override
-  List<Object?> get props => [categories];
-}

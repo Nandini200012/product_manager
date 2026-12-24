@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -23,9 +21,6 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
     on<ProductListSearchChanged>(_onSearchChanged);
     on<ProductListCategorySelected>(_onCategorySelected);
     on<ProductListSortChanged>(_onSortChanged);
-    on<_ProductListCategoriesLoaded>(
-      (event, emit) => emit(state.copyWith(categories: event.categories)),
-    );
   }
 
   final ProductRepository _repository;
@@ -36,8 +31,23 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
     Emitter<ProductListState> emit,
   ) async {
     emit(state.copyWith(status: ProductListStatus.loading, errorMessage: null));
-    if (state.categories.isEmpty) unawaited(_loadCategories());
-    await _emitPage(emit, skip: 0, append: false);
+    final categoriesFuture = state.categories.isEmpty
+        ? loadCategoriesSafe(_repository)
+        : Future.value(state.categories);
+    final pageFuture = fetchProductListPage(
+      repository: _repository,
+      state: state,
+      pageSize: pageSize,
+      skip: 0,
+      append: false,
+    );
+
+    final categories = await categoriesFuture;
+    final nextState = await pageFuture;
+    final resolvedCategories = categories.isNotEmpty
+        ? categories
+        : deriveCategoriesFromProducts(nextState.products);
+    emit(nextState.copyWith(categories: resolvedCategories));
   }
 
   Future<void> _onRefreshed(
@@ -132,14 +142,5 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
         append: append,
       ),
     );
-  }
-
-  Future<void> _loadCategories() async {
-    try {
-      final fetched = await _repository.getCategories();
-      if (fetched.isNotEmpty && !isClosed) {
-        add(_ProductListCategoriesLoaded(fetched));
-      }
-    } catch (_) {}
   }
 }

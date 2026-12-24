@@ -63,11 +63,24 @@ class ProductRepository {
       final categories = await _remoteDataSource.getCategories();
       if (categories.isNotEmpty) {
         await _localDataSource.cacheCategories(categories);
+        return categories;
       }
-      return categories;
-    } on NetworkException {
-      return _localDataSource.getCachedCategories();
-    }
+    } on NetworkException catch (_) {}
+    final cached = await _localDataSource.getCachedCategories();
+    if (cached.isNotEmpty) return cached;
+
+    final cachedProducts = await _localDataSource.getCachedProducts();
+    final seen = <String>{};
+    return cachedProducts
+        .where((p) => p.category.isNotEmpty && seen.add(p.category))
+        .map(
+          (p) => ProductCategory(
+            slug: p.category,
+            name: p.formattedCategory,
+            url: '',
+          ),
+        )
+        .toList();
   }
 
   Future<List<String>> getCategoryList() async {

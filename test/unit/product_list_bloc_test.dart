@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:test_ecom/core/error/exceptions.dart';
 import 'package:test_ecom/features/products/data/datasources/product_remote_data_source.dart';
+import 'package:test_ecom/features/products/data/models/product_category.dart';
 import 'package:test_ecom/features/products/data/repositories/product_repository.dart';
 import 'package:test_ecom/features/products/presentation/bloc/product_list_bloc.dart';
 
@@ -65,12 +66,18 @@ void main() {
       ProductListState(
         status: ProductListStatus.loaded,
         products: [sampleProduct(id: 1), sampleProduct(id: 2)],
+        categories: const [
+          ProductCategory(slug: 'beauty', name: 'Beauty', url: ''),
+        ],
         total: 3,
         hasMore: true,
       ),
       ProductListState(
         status: ProductListStatus.loaded,
         products: [sampleProduct(id: 1), sampleProduct(id: 2)],
+        categories: const [
+          ProductCategory(slug: 'beauty', name: 'Beauty', url: ''),
+        ],
         total: 3,
         hasMore: true,
         isLoadingMore: true,
@@ -81,6 +88,9 @@ void main() {
           sampleProduct(id: 1),
           sampleProduct(id: 2),
           sampleProduct(id: 3),
+        ],
+        categories: const [
+          ProductCategory(slug: 'beauty', name: 'Beauty', url: ''),
         ],
         total: 3,
         hasMore: false,
@@ -129,6 +139,9 @@ void main() {
       ProductListState(
         status: ProductListStatus.loaded,
         products: [sampleProduct(id: 1)],
+        categories: const [
+          ProductCategory(slug: 'beauty', name: 'Beauty', url: ''),
+        ],
         total: 1,
       ),
     ],

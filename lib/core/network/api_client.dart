@@ -9,8 +9,10 @@ import 'package:http/http.dart' as http;
 import '../error/exceptions.dart';
 
 class ApiClient {
-  ApiClient({http.Client? httpClient, this.timeout = const Duration(seconds: 15)})
-    : _httpClient = httpClient ?? http.Client();
+  ApiClient({
+    http.Client? httpClient,
+    this.timeout = const Duration(seconds: 15),
+  }) : _httpClient = httpClient ?? http.Client();
 
   final http.Client _httpClient;
   final Duration timeout;
