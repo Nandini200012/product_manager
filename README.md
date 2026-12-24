@@ -25,9 +25,13 @@ A Flutter mobile application for browsing products and viewing detailed product 
 
 - **Screen Recording**: [Watch App Demo](https://drive.google.com/file/d/1KjiMHmZFe2JFMuRH3q45Mg_eJo3BSnRO/view?usp=sharing)
 
-| Product Listing | Product Details | Product Details (Specs & Reviews) | Offline Mode |
-| :---: | :---: | :---: | :---: |
-| ![Product Listing](screenshots/product_listing_page.jpeg) | ![Product Details](screenshots/product_detail_page.jpeg) | ![Product Details Specs](screenshots/product_detail_page2.jpeg) | ![Offline Mode](screenshots/offline_page.jpeg) |
+| Product Listing | Product Details |
+| :---: | :---: |
+| ![Product Listing](./screenshots/product_listing_page.jpeg) | ![Product Details](./screenshots/product_detail_page.jpeg) |
+
+| Product Details (Specs & Reviews) | Offline Mode |
+| :---: | :---: |
+| ![Product Details Specs](./screenshots/product_detail_page2.jpeg) | ![Offline Mode](./screenshots/offline_page.jpeg) |
 
 ## Tech Stack
 
