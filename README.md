@@ -112,10 +112,12 @@ lib/
 
 1. **Prerequisites**
    - Flutter SDK (`3.38.x` or compatible) and Dart (`3.10.x` or compatible)
-   - Android Studio / Xcode or a connected device / emulator / Chrome
+   - Android Studio (Android SDK) or a connected Android device / emulator / Chrome
 
-2. **Install dependencies**
+2. **Clone & install dependencies**
    ```bash
+   git clone https://github.com/Nandini200012/product_manager.git
+   cd product_manager
    flutter pub get
    ```
 
@@ -135,4 +137,3 @@ flutter analyze
 # Run all unit, BLoC, and widget tests
 flutter test
 ```
-# product_manager
