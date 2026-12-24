@@ -55,14 +55,6 @@ class ProductRepository {
         modifiedAfter: modifiedAfter,
         modifiedBefore: modifiedBefore,
       );
-    } on ApiException {
-      return _fallbackToCachedProducts(
-        query: query,
-        category: category,
-        sort: sort,
-        modifiedAfter: modifiedAfter,
-        modifiedBefore: modifiedBefore,
-      );
     }
   }
 
@@ -75,8 +67,6 @@ class ProductRepository {
       return categories;
     } on NetworkException {
       return _localDataSource.getCachedCategories();
-    } on ApiException {
-      return _localDataSource.getCachedCategories();
     }
   }
 
@@ -84,9 +74,6 @@ class ProductRepository {
     try {
       return await _remoteDataSource.getCategoryList();
     } on NetworkException {
-      final cached = await _localDataSource.getCachedCategories();
-      return cached.map((category) => category.slug).toList();
-    } on ApiException {
       final cached = await _localDataSource.getCachedCategories();
       return cached.map((category) => category.slug).toList();
     }
@@ -98,8 +85,6 @@ class ProductRepository {
       await _localDataSource.cacheProduct(product);
       return ProductDetailResult(product: product, isFromCache: false);
     } on NetworkException {
-      return _fallbackToCachedDetail(id);
-    } on ApiException {
       return _fallbackToCachedDetail(id);
     }
   }
