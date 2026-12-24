@@ -24,6 +24,7 @@ A Flutter mobile application for browsing products and viewing detailed product 
 ## Screenshots & Demo
 
 - **Screen Recording**: [Watch App Demo](https://drive.google.com/file/d/1KjiMHmZFe2JFMuRH3q45Mg_eJo3BSnRO/view?usp=sharing)
+- **Android APK**: [Download APK](https://drive.google.com/file/d/1lraJk2jw_DWOtlQ1UR26w5cysQ55r7OI/view?usp=sharing)
 
 | Product Listing | Product Details |
 | :---: | :---: |
