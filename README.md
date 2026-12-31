@@ -1,38 +1,28 @@
 # Product Explorer
 
-A Flutter mobile application for browsing products and viewing detailed product information using the [DummyJSON Products API](https://dummyjson.com/docs/products), built with **BLoC** (`flutter_bloc`), offline caching, and a monochrome black-and-white Material 3 interface.
+A Flutter mobile application for browsing products and viewing detailed product information using the [FakeStore API](https://fakestoreapi.com), built with **BLoC** (`flutter_bloc`), offline caching, and a monochrome black-and-white Material 3 interface.
 
 ## Features
 
-- **Product Listing**: Displays product thumbnails (with loading and `errorBuilder` fallbacks), category, title, brand, discounted and original prices, discount percentage, and rating badges.
-- **Grid & List Views**: Toggle seamlessly between a horizontal list view and a responsive 2/3-column grid view (`MediaQuery`-aware for all mobile screen sizes).
-- **Search, Categories, Sorting & Pagination**:
-  - Infinite scroll pagination (`limit` and `skip`).
-  - Debounced search (`/products/search?q=...`).
-  - Category filter chips (`/products/categories` and `/products/category/{slug}`).
-  - Sorting (`Default`, `Price: Low to High`, `Price: High to Low`, `Top Rated`, `Title: A–Z`).
+- **Product Listing**: Displays product image (with loading placeholder and `errorBuilder` fallback), title, and price.
+- **Responsive Grid & List Views**: Defaults to a responsive 2-column grid on mobile (scaling to 3–4 columns on tablets/desktops via `MediaQuery`), with a toggle to switch to list view.
+- **Search & Sorting**: Real-time debounced search by title and sorting (`Default`, `Price: Low to High`, `Price: High to Low`, `Title: A–Z`).
 - **Resilient UI States**: Animated skeleton loading cards, empty state, error state with **Retry**, and pull-to-refresh.
 - **Product Details**:
-  - Swipeable image gallery with page indicator dots and thumbnail strip.
-  - Tap any image to open a full-screen swipeable & pinch-to-zoom carousel (`InteractiveViewer`).
-  - Price summary card with discount badge and stock availability chip.
-  - Full specifications (SKU, minimum order quantity, weight, dimensions, warranty, shipping, return policy, barcode), tags, and customer reviews.
+  - Product image gallery with tap-to-open full-screen pinch-to-zoom viewer (`InteractiveViewer`).
+  - Product title, price card, and full description.
   - **Add to Cart** (`CartCubit`) and **Buy Now** quick-checkout bottom sheet.
-- **Offline Support**: Caches fetched products, product details, and categories in `SharedPreferences`. When offline, cached data remains browsable, searchable, and sortable with an **Offline mode** banner and retry option.
+- **Offline Support**: Caches fetched products and product details in `SharedPreferences`. When offline, cached data remains browsable, searchable, and sortable with an **Offline mode** banner and retry option.
 - **Debug API Logging**: Logs HTTP requests, response payloads, and errors in debug mode via `dart:developer`.
 
 ## Screenshots & Demo
 
-- **Screen Recording**: [Watch App Demo](https://drive.google.com/file/d/1KjiMHmZFe2JFMuRH3q45Mg_eJo3BSnRO/view?usp=sharing)
-- **Android APK**: [Download APK](https://drive.google.com/file/d/12kG28pm5n3hdr7aRIlAEWRvvRPVWc8ze/view?usp=sharing)
+- **Screen Recording**: [Watch App Demo](https://drive.google.com/file/d/1qLnxGrGapCVt2-SXp9I-4p5OuCZjiYC6/view?usp=drive_link)
+- **Android APK**: [Download APK](https://drive.google.com/file/d/1MA7rqk0tLM1CCndXjIfREqU_XDqw9xqi/view?usp=drive_link)
 
-| Product Listing | Product Details |
-| :---: | :---: |
-| ![Product Listing](./screenshots/product_listing_page.jpeg) | ![Product Details](./screenshots/product_detail_page.jpeg) |
-
-| Product Details (Specs & Reviews) | Offline Mode |
-| :---: | :---: |
-| ![Product Details Specs](./screenshots/product_detail_page2.jpeg) | ![Offline Mode](./screenshots/offline_page.jpeg) |
+| Product Listing (Grid) | Product Listing (List) | Product Details |
+| :---: | :---: | :---: |
+| ![Product Listing Grid](./screenshots/product_listing_grid.png) | ![Product Listing List](./screenshots/product_listing_list.png) | ![Product Details](./screenshots/product_detail.png) |
 
 ## Tech Stack
 
@@ -61,14 +51,11 @@ lib/
         ├── data/
         │   ├── datasources/
         │   │   ├── product_local_data_source.dart   # SharedPreferences JSON cache
-        │   │   └── product_remote_data_source.dart  # DummyJSON REST API data source
+        │   │   └── product_remote_data_source.dart  # FakeStore REST API data source
         │   ├── models/
-        │   │   ├── product.dart                     # Product model
-        │   │   ├── product_category.dart            # ProductCategory model
-        │   │   ├── product_metadata.dart            # Dimensions, ProductReview, ProductMeta
-        │   │   └── products_response.dart           # Paginated API response
+        │   │   └── product.dart                     # Product model
         │   └── repositories/
-        │       ├── offline_product_filter.dart      # Local search/category/sort filtering
+        │       ├── offline_product_filter.dart      # Local search & sort filtering
         │       ├── product_repository.dart          # Coordinates remote API + offline cache fallback
         │       └── product_results.dart             # Result wrappers with cache indicator
         └── presentation/
@@ -77,7 +64,7 @@ lib/
             │   ├── product_detail_cubit.dart        # Detail refresh state
             │   ├── product_list_bloc.dart           # Product list BLoC
             │   ├── product_list_event.dart          # Product list events
-            │   ├── product_list_fetcher.dart        # Page fetch & error mapping helper
+            │   ├── product_list_fetcher.dart        # Fetch & error mapping helper
             │   └── product_list_state.dart          # Equatable list state
             ├── screens/
             │   ├── product_detail_screen.dart
@@ -88,7 +75,6 @@ lib/
                 ├── full_screen_image_carousel.dart
                 ├── gallery_overlays.dart
                 ├── gallery_thumbnail_strip.dart
-                ├── info_row.dart
                 ├── loading_view.dart
                 ├── offline_banner.dart
                 ├── product_card.dart
@@ -100,11 +86,8 @@ lib/
                 ├── product_list_header.dart
                 ├── product_price_card.dart
                 ├── product_sort_menu.dart
-                ├── product_spec_section.dart
                 ├── product_thumbnail.dart
                 ├── quick_checkout_sheet.dart
-                ├── rating_badge.dart
-                ├── review_card.dart
                 └── state_views.dart
 ```
 
@@ -128,7 +111,7 @@ lib/
 
 ## Running Tests & Static Analysis
 
-All 23 automated unit, BLoC, and widget tests run completely offline using `mocktail` and `bloc_test`, without depending on live API availability.
+All 19 automated unit, BLoC, and widget tests run completely offline using `mocktail` and `bloc_test`, without depending on live API availability.
 
 ```bash
 # Run static analysis
