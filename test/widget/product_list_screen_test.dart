@@ -31,50 +31,44 @@ void main() {
 
   setUp(() {
     repository = MockProductRepository();
-    when(() => repository.getCategories()).thenAnswer((_) async => const []);
   });
 
-  testWidgets('shows loading indicator then renders product cards', (
-    tester,
-  ) async {
-    final completer = Completer<ProductPageResult>();
-    when(
-      () => repository.getProducts(
-        limit: any(named: 'limit'),
-        skip: any(named: 'skip'),
-        query: any(named: 'query'),
-        sort: any(named: 'sort'),
-      ),
-    ).thenAnswer((_) => completer.future);
+  testWidgets(
+    'shows loading indicator then renders product image, title, price without category',
+    (tester) async {
+      final completer = Completer<ProductPageResult>();
+      when(
+        () => repository.getProducts(
+          query: any(named: 'query'),
+          sort: any(named: 'sort'),
+        ),
+      ).thenAnswer((_) => completer.future);
 
-    await tester.pumpWidget(_buildTestApp(repository));
-    await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      await tester.pumpWidget(_buildTestApp(repository));
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-    completer.complete(
-      ProductPageResult(
-        products: [
-          sampleProduct(
-            id: 1,
-            title: 'Essence Mascara',
-            category: 'beauty',
-            price: 10.0,
-            discountPercentage: 10.0,
-            rating: 4.9,
-          ),
-        ],
-        total: 1,
-        hasMore: false,
-        isFromCache: false,
-      ),
-    );
-    await tester.pumpAndSettle();
+      completer.complete(
+        ProductPageResult(
+          products: [
+            sampleProduct(
+              id: 1,
+              title: 'Fjallraven Backpack',
+              price: 109.95,
+              category: "men's clothing",
+            ),
+          ],
+          isFromCache: false,
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Essence Mascara'), findsOneWidget);
-    expect(find.text('BEAUTY'), findsOneWidget);
-    expect(find.text('\$9.00'), findsOneWidget);
-    expect(find.text('4.9'), findsOneWidget);
-  });
+      expect(find.text('Fjallraven Backpack'), findsOneWidget);
+      expect(find.text('\$109.95'), findsOneWidget);
+      expect(find.text("men's clothing"), findsNothing);
+      expect(find.byType(SliverGrid), findsOneWidget);
+    },
+  );
 
   testWidgets('shows error view with Retry button and recovers on tap', (
     tester,
@@ -82,8 +76,6 @@ void main() {
     var shouldFail = true;
     when(
       () => repository.getProducts(
-        limit: any(named: 'limit'),
-        skip: any(named: 'skip'),
         query: any(named: 'query'),
         sort: any(named: 'sort'),
       ),
@@ -91,8 +83,6 @@ void main() {
       if (shouldFail) throw const NetworkException('No internet connection.');
       return ProductPageResult(
         products: [sampleProduct(id: 1, title: 'Recovered Product')],
-        total: 1,
-        hasMore: false,
         isFromCache: false,
       );
     });
@@ -115,18 +105,11 @@ void main() {
     final product = sampleProduct(id: 1, title: 'Cached Watch');
     when(
       () => repository.getProducts(
-        limit: any(named: 'limit'),
-        skip: any(named: 'skip'),
         query: any(named: 'query'),
         sort: any(named: 'sort'),
       ),
     ).thenAnswer(
-      (_) async => ProductPageResult(
-        products: [product],
-        total: 1,
-        hasMore: false,
-        isFromCache: true,
-      ),
+      (_) async => ProductPageResult(products: [product], isFromCache: true),
     );
     when(() => repository.getProductById(1)).thenAnswer(
       (_) async => ProductDetailResult(product: product, isFromCache: true),
@@ -138,6 +121,6 @@ void main() {
     expect(find.text('Offline mode: showing cached products'), findsOneWidget);
     await tester.tap(find.text('Cached Watch'));
     await tester.pumpAndSettle();
-    expect(find.text('Specifications & Policies'), findsOneWidget);
+    expect(find.text('Description'), findsOneWidget);
   });
 }

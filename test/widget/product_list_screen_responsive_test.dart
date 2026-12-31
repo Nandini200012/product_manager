@@ -28,7 +28,6 @@ void main() {
 
   setUp(() {
     repository = MockProductRepository();
-    when(() => repository.getCategories()).thenAnswer((_) async => const []);
   });
 
   testWidgets('shows empty state when no products are returned', (
@@ -36,18 +35,11 @@ void main() {
   ) async {
     when(
       () => repository.getProducts(
-        limit: any(named: 'limit'),
-        skip: any(named: 'skip'),
         query: any(named: 'query'),
         sort: any(named: 'sort'),
       ),
     ).thenAnswer(
-      (_) async => const ProductPageResult(
-        products: [],
-        total: 0,
-        hasMore: false,
-        isFromCache: false,
-      ),
+      (_) async => const ProductPageResult(products: [], isFromCache: false),
     );
 
     await tester.pumpWidget(_buildTestApp(repository));
@@ -56,42 +48,38 @@ void main() {
     expect(find.text('No products available'), findsOneWidget);
   });
 
-  testWidgets('renders list and grid without overflow on 320px mobile width', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 568);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    'renders 2-column grid and list without overflow on 320px width',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    when(
-      () => repository.getProducts(
-        limit: any(named: 'limit'),
-        skip: any(named: 'skip'),
-        query: any(named: 'query'),
-        sort: any(named: 'sort'),
-      ),
-    ).thenAnswer(
-      (_) async => ProductPageResult(
-        products: [
-          sampleProduct(
-            id: 1,
-            title: 'Very Long Product Title For Narrow Mobile Screen Test',
-            price: 1299.99,
-            discountPercentage: 25.0,
-          ),
-        ],
-        total: 1,
-        hasMore: false,
-        isFromCache: false,
-      ),
-    );
+      when(
+        () => repository.getProducts(
+          query: any(named: 'query'),
+          sort: any(named: 'sort'),
+        ),
+      ).thenAnswer(
+        (_) async => ProductPageResult(
+          products: [
+            sampleProduct(
+              id: 1,
+              title: 'Very Long Product Title For Narrow Mobile Screen Test',
+              price: 1299.99,
+            ),
+          ],
+          isFromCache: false,
+        ),
+      );
 
-    await tester.pumpWidget(_buildTestApp(repository));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
+      await tester.pumpWidget(_buildTestApp(repository));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
 
-    await tester.tap(find.byIcon(Icons.grid_view_rounded));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-  });
+      await tester.tap(find.byIcon(Icons.view_list_rounded));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

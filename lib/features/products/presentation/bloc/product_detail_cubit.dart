@@ -64,13 +64,7 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
       );
     } on NetworkException catch (error) {
       if (isClosed) return;
-      emit(
-        state.copyWith(
-          isFromCache: true,
-          isRefreshing: false,
-          errorMessage: error.message,
-        ),
-      );
+      emit(state.copyWith(isRefreshing: false, errorMessage: error.message));
     } on ApiException catch (error) {
       if (isClosed) return;
       emit(state.copyWith(isRefreshing: false, errorMessage: error.message));

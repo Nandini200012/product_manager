@@ -1,7 +1,6 @@
 import '../../../../core/error/exceptions.dart';
 import '../datasources/product_local_data_source.dart';
 import '../datasources/product_remote_data_source.dart';
-import '../models/product_category.dart';
 import 'offline_product_filter.dart';
 import 'product_results.dart';
 
@@ -18,77 +17,20 @@ class ProductRepository {
   final ProductLocalDataSource _localDataSource;
 
   Future<ProductPageResult> getProducts({
-    int limit = 20,
-    int skip = 0,
     String? query,
-    String? category,
     ProductSortOption sort = ProductSortOption.none,
-    DateTime? modifiedAfter,
-    DateTime? modifiedBefore,
   }) async {
     try {
-      final response = await _remoteDataSource.getProducts(
-        limit: limit,
-        skip: skip,
-        query: query,
-        category: category,
-        sort: sort,
-        modifiedAfter: modifiedAfter,
-        modifiedBefore: modifiedBefore,
-      );
-
-      if (response.products.isNotEmpty) {
-        await _localDataSource.cacheProducts(response.products);
+      final products = await _remoteDataSource.getProducts();
+      if (products.isNotEmpty) {
+        await _localDataSource.cacheProducts(products);
       }
-
       return ProductPageResult(
-        products: response.products,
-        total: response.total,
-        hasMore: response.hasMore,
+        products: applyProductFilters(products, query: query, sort: sort),
         isFromCache: false,
       );
     } on NetworkException {
-      return _fallbackToCachedProducts(
-        query: query,
-        category: category,
-        sort: sort,
-        modifiedAfter: modifiedAfter,
-        modifiedBefore: modifiedBefore,
-      );
-    }
-  }
-
-  Future<List<ProductCategory>> getCategories() async {
-    try {
-      final categories = await _remoteDataSource.getCategories();
-      if (categories.isNotEmpty) {
-        await _localDataSource.cacheCategories(categories);
-        return categories;
-      }
-    } on NetworkException catch (_) {}
-    final cached = await _localDataSource.getCachedCategories();
-    if (cached.isNotEmpty) return cached;
-
-    final cachedProducts = await _localDataSource.getCachedProducts();
-    final seen = <String>{};
-    return cachedProducts
-        .where((p) => p.category.isNotEmpty && seen.add(p.category))
-        .map(
-          (p) => ProductCategory(
-            slug: p.category,
-            name: p.formattedCategory,
-            url: '',
-          ),
-        )
-        .toList();
-  }
-
-  Future<List<String>> getCategoryList() async {
-    try {
-      return await _remoteDataSource.getCategoryList();
-    } on NetworkException {
-      final cached = await _localDataSource.getCachedCategories();
-      return cached.map((category) => category.slug).toList();
+      return _fallbackToCachedProducts(query: query, sort: sort);
     }
   }
 
@@ -114,10 +56,7 @@ class ProductRepository {
 
   Future<ProductPageResult> _fallbackToCachedProducts({
     String? query,
-    String? category,
     required ProductSortOption sort,
-    DateTime? modifiedAfter,
-    DateTime? modifiedBefore,
   }) async {
     final cached = await _localDataSource.getCachedProducts();
     if (cached.isEmpty) {
@@ -126,13 +65,9 @@ class ProductRepository {
       );
     }
 
-    return filterCachedProducts(
-      cached,
-      query: query,
-      category: category,
-      sort: sort,
-      modifiedAfter: modifiedAfter,
-      modifiedBefore: modifiedBefore,
+    return ProductPageResult(
+      products: applyProductFilters(cached, query: query, sort: sort),
+      isFromCache: true,
     );
   }
 }

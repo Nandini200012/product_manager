@@ -42,7 +42,7 @@ Future<void> showQuickCheckoutSheet(BuildContext context, Product product) {
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    '\$${product.discountedPrice.toStringAsFixed(2)}',
+                    '\$${product.price.toStringAsFixed(2)}',
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: AppTheme.inkPrimary,
@@ -50,15 +50,6 @@ Future<void> showQuickCheckoutSheet(BuildContext context, Product product) {
                   ),
                 ],
               ),
-              if (product.shippingInformation.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text(
-                  product.shippingInformation,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppTheme.inkSecondary,
-                  ),
-                ),
-              ],
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
@@ -81,7 +72,7 @@ Future<void> showQuickCheckoutSheet(BuildContext context, Product product) {
                     ),
                   ),
                   child: Text(
-                    'Confirm Order • \$${product.discountedPrice.toStringAsFixed(2)}',
+                    'Confirm Order • \$${product.price.toStringAsFixed(2)}',
                   ),
                 ),
               ),

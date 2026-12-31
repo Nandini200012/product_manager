@@ -21,14 +21,12 @@ class ProductListScreen extends StatefulWidget {
 
 class _ProductListScreenState extends State<ProductListScreen> {
   final TextEditingController _searchController = TextEditingController();
-  final ScrollController _scrollController = ScrollController();
   Timer? _debounce;
-  bool _isGridView = false;
+  bool _isGridView = true;
 
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final bloc = context.read<ProductListBloc>();
@@ -42,16 +40,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
   void dispose() {
     _debounce?.cancel();
     _searchController.dispose();
-    _scrollController.dispose();
     super.dispose();
-  }
-
-  void _onScroll() {
-    if (!_scrollController.hasClients) return;
-    final threshold = _scrollController.position.maxScrollExtent - 240;
-    if (_scrollController.position.pixels >= threshold) {
-      context.read<ProductListBloc>().add(const ProductListLoadMore());
-    }
   }
 
   void _onSearchChanged(String value) {
@@ -78,6 +67,11 @@ class _ProductListScreenState extends State<ProductListScreen> {
             ProductDetailScreen(product: product, repository: repository),
       ),
     );
+  }
+
+  Future<void> _handleRefresh(ProductListBloc bloc) async {
+    bloc.add(const ProductListRefreshed());
+    await bloc.stream.firstWhere((s) => s.status != ProductListStatus.loading);
   }
 
   @override
@@ -112,19 +106,12 @@ class _ProductListScreenState extends State<ProductListScreen> {
             children: [
               ProductListHeader(
                 searchController: _searchController,
-                categories: state.categories,
-                selectedCategory: state.selectedCategory,
                 onSearchChanged: _onSearchChanged,
                 onSearchSubmitted: (value) {
                   _debounce?.cancel();
                   bloc.add(ProductListSearchChanged(value));
                 },
                 onClearSearch: _clearSearch,
-                onCategorySelected: (slug) {
-                  _debounce?.cancel();
-                  _searchController.clear();
-                  bloc.add(ProductListCategorySelected(slug));
-                },
               ),
               if (state.isFromCache)
                 OfflineBanner(
@@ -134,9 +121,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 child: ProductListBody(
                   state: state,
                   isGridView: _isGridView,
-                  scrollController: _scrollController,
                   onRetry: () => bloc.add(const ProductListRetried()),
-                  onRefresh: () async => bloc.add(const ProductListRefreshed()),
+                  onRefresh: () => _handleRefresh(bloc),
                   onClearSearch: _clearSearch,
                   onProductTap: _openProductDetail,
                 ),

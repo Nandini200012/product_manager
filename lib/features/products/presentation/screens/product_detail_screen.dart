@@ -7,7 +7,6 @@ import '../bloc/product_detail_cubit.dart';
 import '../widgets/product_detail_bottom_bar.dart';
 import '../widgets/product_header_section.dart';
 import '../widgets/product_image_gallery.dart';
-import '../widgets/product_spec_section.dart';
 import '../widgets/state_views.dart';
 
 class ProductDetailScreen extends StatelessWidget {
@@ -39,6 +38,10 @@ class _ProductDetailView extends StatelessWidget {
     return BlocBuilder<ProductDetailCubit, ProductDetailState>(
       builder: (context, state) {
         final product = state.product;
+        final images = product.image.trim().isNotEmpty
+            ? [product.image]
+            : const <String>[];
+
         return Scaffold(
           appBar: AppBar(
             title: Text(
@@ -75,18 +78,11 @@ class _ProductDetailView extends StatelessWidget {
                     children: [
                       ProductImageGallery(
                         productId: product.id,
-                        images: product.galleryImages,
+                        images: images,
                       ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            ProductHeaderSection(product: product),
-                            const SizedBox(height: 24),
-                            ProductSpecSection(product: product),
-                          ],
-                        ),
+                        child: ProductHeaderSection(product: product),
                       ),
                     ],
                   ),

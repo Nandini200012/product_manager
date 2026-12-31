@@ -15,7 +15,7 @@ void main() {
   late ProductRemoteDataSourceImpl dataSource;
 
   setUpAll(() {
-    registerFallbackValue(Uri.parse('https://dummyjson.com'));
+    registerFallbackValue(Uri.parse('https://fakestoreapi.com'));
   });
 
   setUp(() {
@@ -25,39 +25,40 @@ void main() {
     );
   });
 
-  test('getProducts with category calls /products/category/{slug}', () async {
+  test('getProducts calls https://fakestoreapi.com/products', () async {
     when(() => httpClient.get(any())).thenAnswer(
       (_) async => http.Response(
-        jsonEncode({
-          'products': [
-            sampleProductJson(
-              id: 122,
-              title: 'iPhone 6',
-              category: 'smartphones',
-            ),
-          ],
-          'total': 16,
-          'skip': 0,
-          'limit': 16,
-        }),
+        jsonEncode([
+          sampleProductJson(id: 1, title: 'Mens Jacket', price: 55.99),
+        ]),
         200,
       ),
     );
 
-    final response = await dataSource.getProducts(
-      limit: 16,
-      skip: 0,
-      category: 'smartphones',
-    );
-
+    final products = await dataSource.getProducts();
     final captured = verify(() => httpClient.get(captureAny())).captured;
     final uri = captured.single as Uri;
 
-    expect(uri.path, '/products/category/smartphones');
-    expect(uri.queryParameters['limit'], '16');
-    expect(uri.queryParameters['skip'], '0');
-    expect(response.total, 16);
-    expect(response.products.single.title, 'iPhone 6');
-    expect(response.products.single.category, 'smartphones');
+    expect(uri.toString(), 'https://fakestoreapi.com/products');
+    expect(products, hasLength(1));
+    expect(products.single.title, 'Mens Jacket');
+    expect(products.single.price, 55.99);
+  });
+
+  test('getProductById calls https://fakestoreapi.com/products/{id}', () async {
+    when(() => httpClient.get(any())).thenAnswer(
+      (_) async => http.Response(
+        jsonEncode(sampleProductJson(id: 7, title: 'White Gold Ring')),
+        200,
+      ),
+    );
+
+    final product = await dataSource.getProductById(7);
+    final captured = verify(() => httpClient.get(captureAny())).captured;
+    final uri = captured.single as Uri;
+
+    expect(uri.toString(), 'https://fakestoreapi.com/products/7');
+    expect(product.id, 7);
+    expect(product.title, 'White Gold Ring');
   });
 }

@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:test_ecom/core/error/exceptions.dart';
 import 'package:test_ecom/features/products/data/datasources/product_remote_data_source.dart';
-import 'package:test_ecom/features/products/data/models/product_category.dart';
 import 'package:test_ecom/features/products/data/repositories/product_repository.dart';
 import 'package:test_ecom/features/products/presentation/bloc/product_list_bloc.dart';
 
@@ -16,85 +15,45 @@ void main() {
 
   setUp(() {
     repository = MockProductRepository();
-    when(() => repository.getCategories()).thenAnswer((_) async => const []);
   });
 
   blocTest<ProductListBloc, ProductListState>(
-    'emits loading then loaded and appends on ProductListLoadMore',
+    'emits loading then loaded on ProductListLoadInitial',
     build: () {
       when(
-        () => repository.getProducts(
-          limit: 2,
-          skip: 0,
-          query: '',
-          category: null,
-          sort: ProductSortOption.none,
-        ),
+        () => repository.getProducts(query: '', sort: ProductSortOption.none),
       ).thenAnswer(
         (_) async => ProductPageResult(
           products: [sampleProduct(id: 1), sampleProduct(id: 2)],
-          total: 3,
-          hasMore: true,
           isFromCache: false,
         ),
       );
-      when(
-        () => repository.getProducts(
-          limit: 2,
-          skip: 2,
-          query: '',
-          category: null,
-          sort: ProductSortOption.none,
-        ),
-      ).thenAnswer(
-        (_) async => ProductPageResult(
-          products: [sampleProduct(id: 3)],
-          total: 3,
-          hasMore: false,
-          isFromCache: false,
-        ),
-      );
-      return ProductListBloc(repository: repository, pageSize: 2);
+      return ProductListBloc(repository: repository);
     },
-    act: (bloc) async {
-      bloc.add(const ProductListLoadInitial());
-      await Future<void>.delayed(Duration.zero);
-      bloc.add(const ProductListLoadMore());
-    },
+    act: (bloc) => bloc.add(const ProductListLoadInitial()),
     expect: () => [
       const ProductListState(status: ProductListStatus.loading),
       ProductListState(
         status: ProductListStatus.loaded,
         products: [sampleProduct(id: 1), sampleProduct(id: 2)],
-        categories: const [
-          ProductCategory(slug: 'beauty', name: 'Beauty', url: ''),
-        ],
-        total: 3,
-        hasMore: true,
       ),
-      ProductListState(
-        status: ProductListStatus.loaded,
-        products: [sampleProduct(id: 1), sampleProduct(id: 2)],
-        categories: const [
-          ProductCategory(slug: 'beauty', name: 'Beauty', url: ''),
-        ],
-        total: 3,
-        hasMore: true,
-        isLoadingMore: true,
-      ),
-      ProductListState(
-        status: ProductListStatus.loaded,
-        products: [
-          sampleProduct(id: 1),
-          sampleProduct(id: 2),
-          sampleProduct(id: 3),
-        ],
-        categories: const [
-          ProductCategory(slug: 'beauty', name: 'Beauty', url: ''),
-        ],
-        total: 3,
-        hasMore: false,
-      ),
+    ],
+  );
+
+  blocTest<ProductListBloc, ProductListState>(
+    'emits empty when no products returned',
+    build: () {
+      when(
+        () => repository.getProducts(query: '', sort: ProductSortOption.none),
+      ).thenAnswer(
+        (_) async => const ProductPageResult(products: [], isFromCache: false),
+      );
+      return ProductListBloc(repository: repository);
+    },
+    act: (bloc) => bloc.add(const ProductListLoadInitial()),
+    expect: () => [
+      const ProductListState(status: ProductListStatus.loading),
+      const ProductListState(status: ProductListStatus.empty),
     ],
   );
 
@@ -103,13 +62,7 @@ void main() {
     build: () {
       var shouldFail = true;
       when(
-        () => repository.getProducts(
-          limit: 2,
-          skip: 0,
-          query: '',
-          category: null,
-          sort: ProductSortOption.none,
-        ),
+        () => repository.getProducts(query: '', sort: ProductSortOption.none),
       ).thenAnswer((_) async {
         if (shouldFail) {
           shouldFail = false;
@@ -117,12 +70,10 @@ void main() {
         }
         return ProductPageResult(
           products: [sampleProduct(id: 1)],
-          total: 1,
-          hasMore: false,
           isFromCache: false,
         );
       });
-      return ProductListBloc(repository: repository, pageSize: 2);
+      return ProductListBloc(repository: repository);
     },
     act: (bloc) async {
       bloc.add(const ProductListLoadInitial());
@@ -139,10 +90,38 @@ void main() {
       ProductListState(
         status: ProductListStatus.loaded,
         products: [sampleProduct(id: 1)],
-        categories: const [
-          ProductCategory(slug: 'beauty', name: 'Beauty', url: ''),
-        ],
-        total: 1,
+      ),
+    ],
+  );
+
+  blocTest<ProductListBloc, ProductListState>(
+    'sorts products on ProductListSortChanged',
+    build: () {
+      when(
+        () => repository.getProducts(
+          query: '',
+          sort: ProductSortOption.priceLowToHigh,
+        ),
+      ).thenAnswer(
+        (_) async => ProductPageResult(
+          products: [sampleProduct(id: 2, price: 15.0)],
+          isFromCache: false,
+        ),
+      );
+      return ProductListBloc(repository: repository);
+    },
+    act: (bloc) => bloc.add(
+      const ProductListSortChanged(ProductSortOption.priceLowToHigh),
+    ),
+    expect: () => [
+      const ProductListState(
+        status: ProductListStatus.loading,
+        sortOption: ProductSortOption.priceLowToHigh,
+      ),
+      ProductListState(
+        status: ProductListStatus.loaded,
+        sortOption: ProductSortOption.priceLowToHigh,
+        products: [sampleProduct(id: 2, price: 15.0)],
       ),
     ],
   );

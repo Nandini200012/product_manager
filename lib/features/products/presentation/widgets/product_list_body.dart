@@ -12,7 +12,6 @@ class ProductListBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.isGridView,
-    required this.scrollController,
     required this.onRetry,
     required this.onRefresh,
     required this.onClearSearch,
@@ -21,7 +20,6 @@ class ProductListBody extends StatelessWidget {
 
   final ProductListState state;
   final bool isGridView;
-  final ScrollController scrollController;
   final VoidCallback onRetry;
   final Future<void> Function() onRefresh;
   final VoidCallback onClearSearch;
@@ -49,10 +47,10 @@ class ProductListBody extends StatelessWidget {
           onAction: isSearching ? onClearSearch : onRetry,
         );
       case ProductListStatus.loaded:
+        final count = state.products.length;
         return RefreshIndicator(
           onRefresh: onRefresh,
           child: CustomScrollView(
-            controller: scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(
@@ -62,7 +60,7 @@ class ProductListBody extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          '${state.total} ${state.total == 1 ? 'product' : 'products'}',
+                          '$count ${count == 1 ? 'product' : 'products'}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodySmall
@@ -93,13 +91,6 @@ class ProductListBody extends StatelessWidget {
                 ),
               ),
               if (isGridView) _buildGridSliver(context) else _buildListSliver(),
-              if (state.isLoadingMore)
-                const SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                ),
             ],
           ),
         );
@@ -108,8 +99,16 @@ class ProductListBody extends StatelessWidget {
 
   Widget _buildGridSliver(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final crossAxisCount = screenWidth >= 600 ? 3 : 2;
-    final aspectRatio = screenWidth < 360 ? 0.58 : 0.66;
+    final crossAxisCount = screenWidth >= 900
+        ? 4
+        : screenWidth >= 600
+        ? 3
+        : 2;
+    final aspectRatio = screenWidth < 360
+        ? 0.65
+        : screenWidth >= 600
+        ? 0.75
+        : 0.72;
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       sliver: SliverGrid(

@@ -13,9 +13,6 @@ class ProductDetailBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isOutOfStock =
-        product.stock <= 0 ||
-        product.availabilityStatus.toLowerCase().contains('out');
     final cartCubit = context.watch<CartCubit?>();
     final inCartCount = cartCubit?.state.quantityFor(product.id) ?? 0;
 
@@ -31,9 +28,7 @@ class ProductDetailBottomBar extends StatelessWidget {
           children: [
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: isOutOfStock
-                    ? null
-                    : () => _handleAddToCart(context, cartCubit),
+                onPressed: () => _handleAddToCart(context, cartCubit),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
@@ -51,9 +46,7 @@ class ProductDetailBottomBar extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: FilledButton.icon(
-                onPressed: isOutOfStock
-                    ? null
-                    : () => showQuickCheckoutSheet(context, product),
+                onPressed: () => showQuickCheckoutSheet(context, product),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
@@ -61,8 +54,8 @@ class ProductDetailBottomBar extends StatelessWidget {
                   ),
                 ),
                 icon: const Icon(Icons.flash_on_rounded, size: 18),
-                label: Text(
-                  isOutOfStock ? 'Out of Stock' : 'Buy Now',
+                label: const Text(
+                  'Buy Now',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

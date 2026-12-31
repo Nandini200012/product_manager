@@ -1,16 +1,9 @@
 import '../models/product.dart';
 
 class ProductPageResult {
-  const ProductPageResult({
-    required this.products,
-    required this.total,
-    required this.hasMore,
-    required this.isFromCache,
-  });
+  const ProductPageResult({required this.products, required this.isFromCache});
 
   final List<Product> products;
-  final int total;
-  final bool hasMore;
   final bool isFromCache;
 }
 

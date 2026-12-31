@@ -19,10 +19,6 @@ final class ProductListRetried extends ProductListEvent {
   const ProductListRetried();
 }
 
-final class ProductListLoadMore extends ProductListEvent {
-  const ProductListLoadMore();
-}
-
 final class ProductListSearchChanged extends ProductListEvent {
   const ProductListSearchChanged(this.query);
 
@@ -30,15 +26,6 @@ final class ProductListSearchChanged extends ProductListEvent {
 
   @override
   List<Object?> get props => [query];
-}
-
-final class ProductListCategorySelected extends ProductListEvent {
-  const ProductListCategorySelected(this.slug);
-
-  final String? slug;
-
-  @override
-  List<Object?> get props => [slug];
 }
 
 final class ProductListSortChanged extends ProductListEvent {
